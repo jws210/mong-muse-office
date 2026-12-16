@@ -511,11 +511,12 @@ input::placeholder { color: #b3adc6; }
     min-height: 400px;
   }
   .agent { width: 76px; }
-  .agent-svg { width: 42px; height: 42px; }
-  .bubble { max-width: 132px; font-size: 10px; padding: 4px 7px; }
+  .agent-svg { width: 40px; height: 40px; }
+  .bubble { max-width: 116px; font-size: 9.5px; padding: 4px 7px; margin-bottom: 3px; }
   .agent-meta { max-width: 104px; margin-top: 3px; padding: 1px 6px; }
-  .status-chip { font-size: 9px; }
-  .agent-task { font-size: 9px; max-width: 96px; }
+  .status-chip { font-size: 8.5px; padding: 1px 5px; }
+  .agent-task { font-size: 8.5px; max-width: 92px; }
+  .agent-tag { font-size: 9px; padding: 1px 5px; }
   .agent-task { max-width: 100px; }
   .zone-art { font-size: 20px; }
   .kanban { grid-template-columns: 1fr; }

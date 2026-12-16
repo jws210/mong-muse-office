@@ -171,7 +171,10 @@ function positionAgents() {
     // 몽이 몽의 책상에 있을 때, 뮤즈와 겹치지 않도록 살짝 좌우로 비켜 세운다
     const nudge = (id === "muse" ? 1 : -1) * Math.min(z.width * 0.16, 30);
     const left = z.left - o.left + z.width / 2 + (ZONE_IDS.includes(data.zone) ? nudge : 0);
-    const top = z.top - o.top + 30;
+    // 구역 이름표 바로 아래부터 캐릭터·말풍선을 쌓는다(폰트 크기가 달라도 겹치지 않게)
+    const labelEl = zoneEl.querySelector(".zone-name");
+    const labelBottom = labelEl ? labelEl.getBoundingClientRect().bottom - o.top : (z.top - o.top) + 22;
+    const top = labelBottom + 4;
     el.style.left = left + "px";
     el.style.top = top + "px";
   });
