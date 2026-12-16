@@ -515,7 +515,7 @@ input::placeholder { color: #b3adc6; }
   .bubble { max-width: 116px; font-size: 9.5px; padding: 4px 7px; margin-bottom: 3px; }
   .agent-meta { max-width: 104px; margin-top: 3px; padding: 1px 6px; }
   .status-chip { font-size: 8.5px; padding: 1px 5px; }
-  .agent-task { font-size: 8.5px; max-width: 92px; }
+  .agent-task { font-size: 8.5px; max-width: 92px; display: none; }
   .agent-tag { font-size: 9px; padding: 1px 5px; }
   .agent-task { max-width: 100px; }
   .zone-art { font-size: 20px; }
