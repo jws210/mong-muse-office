@@ -250,7 +250,9 @@ body {
 .bubble {
   position: relative;
   margin-bottom: 5px;
+  width: max-content;
   max-width: 182px;
+  min-width: 48px;
   background: #fff;
   border: 1px solid #efe9fb;
   border-radius: 12px;
