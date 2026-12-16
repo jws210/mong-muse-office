@@ -154,9 +154,9 @@ function positionAgents() {
     if (!zoneEl) return;
     const z = zoneEl.getBoundingClientRect();
     // 몽이 몽의 책상에 있을 때, 뮤즈와 겹치지 않도록 살짝 좌우로 비켜 세운다
-    const nudge = (id === "muse") ? z.width * 0.16 : -z.width * 0.16;
+    const nudge = (id === "muse" ? 1 : -1) * Math.min(z.width * 0.16, 30);
     const left = z.left - o.left + z.width / 2 + (ZONE_IDS.includes(data.zone) ? nudge : 0);
-    const top = z.top - o.top + 24;
+    const top = z.top - o.top + 30;
     el.style.left = left + "px";
     el.style.top = top + "px";
   });
