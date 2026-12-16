@@ -72,17 +72,32 @@ function escapeHtml(str) {
 }
 
 /* ---------- connection badge ---------- */
-onValue(ref(db, ".info/connected"), (snap) => {
-  const on = snap.val() === true;
+let disconnectedAt = 0;
+
+function paintBadge(kind, text) {
   const badge = $("#conn-badge");
   badge.classList.remove("badge--on", "badge--off", "badge--wait");
-  badge.classList.add(on ? "badge--on" : "badge--off");
-  $("#conn-text").textContent = on ? "실시간 연결됨" : "연결 끊김";
+  badge.classList.add("badge--" + kind);
+  $("#conn-text").textContent = text;
+}
+
+onValue(ref(db, ".info/connected"), (snap) => {
+  const on = snap.val() === true;
+  if (on) {
+    disconnectedAt = 0;
+    paintBadge("on", "실시간 연결됨");
+    return;
+  }
+  // 잠깐 끊기는 경우(모바일 백그라운드 등)는 자동 재연결되므로 바로 경고하지 않는다
+  if (!disconnectedAt) {
+    disconnectedAt = Date.now();
+    paintBadge("wait", "재연결 중…");
+    setTimeout(() => {
+      if (disconnectedAt) paintBadge("off", "연결 끊김");
+    }, 8000);
+  }
 }, (err) => {
-  const badge = $("#conn-badge");
-  badge.classList.remove("badge--wait", "badge--on");
-  badge.classList.add("badge--off");
-  $("#conn-text").textContent = "연결 오류";
+  paintBadge("off", "연결 오류");
   console.error("connection error", err);
 });
 
