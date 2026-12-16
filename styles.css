@@ -151,7 +151,7 @@ body {
   display: grid;
   gap: 10px;
   grid-template-columns: 1fr 1fr 1fr;
-  grid-template-rows: minmax(170px, 1fr) minmax(174px, 1.05fr);
+  grid-template-rows: minmax(178px, 1fr) minmax(182px, 1.05fr);
   grid-template-areas:
     "boss boss mong"
     "lounge meeting muse";
@@ -160,7 +160,7 @@ body {
   border: 1px solid #efeafc;
   border-radius: 18px;
   padding: 10px;
-  min-height: 486px;
+  min-height: 500px;
   overflow: hidden;
   background-image:
     linear-gradient(90deg, rgba(160,140,230,.07) 1px, transparent 1px),
@@ -250,20 +250,17 @@ body {
 .bubble {
   position: relative;
   margin-bottom: 5px;
-  max-width: 196px;
+  max-width: 182px;
   background: #fff;
   border: 1px solid #efe9fb;
   border-radius: 12px;
   padding: 5px 9px;
-  font-size: 11px; line-height: 1.32; font-weight: 600;
+  font-size: 10.5px; line-height: 1.35; font-weight: 600;
   color: var(--ink);
   box-shadow: 0 6px 16px rgba(61,45,110,.12);
   text-align: center;
   word-break: keep-all;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  overflow-wrap: anywhere;
   z-index: 6;
   animation: pop .28s ease;
 }
