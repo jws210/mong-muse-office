@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f3eeff" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="몽&뮤즈 오피스" />
+<title>몽 &amp; 뮤즈 실시간 오피스</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>" />
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">🏢</span>
+    <div class="brand-text">
+      <h1>몽 &amp; 뮤즈 실시간 오피스</h1>
+      <p class="brand-sub">Firebase Realtime Database · GitHub Pages</p>
+    </div>
+  </div>
+  <div class="topbar-actions">
+    <span id="conn-badge" class="badge badge--wait">
+      <span class="dot"></span><span id="conn-text">연결 중…</span>
+    </span>
+    <button id="guide-open" class="btn btn--ghost" type="button">🔌 뮤즈 연동 가이드</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ================= 2D OFFICE ================= -->
+  <section class="card office-card">
+    <div class="card-head">
+      <h2>🪑 2D 가상 오피스</h2>
+      <span class="hint" id="office-hint">캐릭터는 Firebase <code>/agents</code> 값에 따라 움직여요</span>
+    </div>
+
+    <div class="office" id="office">
+      <div class="zone zone--boss" data-zone="boss">
+        <div class="zone-name">👑 원석 행님 자리</div>
+        <div class="zone-art">🧑‍💼</div>
+        <div class="zone-desc">Boss</div>
+      </div>
+      <div class="zone zone--mong" data-zone="mong">
+        <div class="zone-name">💻 몽의 책상</div>
+        <div class="zone-art">🖥️</div>
+        <div class="zone-desc">Mong</div>
+      </div>
+      <div class="zone zone--muse" data-zone="muse">
+        <div class="zone-name">🤖 뮤즈의 책상</div>
+        <div class="zone-art">⌨️</div>
+        <div class="zone-desc">Muse</div>
+      </div>
+      <div class="zone zone--meeting" data-zone="meeting">
+        <div class="zone-name">🗣️ 회의실</div>
+        <div class="zone-art">📋</div>
+        <div class="zone-desc">Meeting</div>
+      </div>
+      <div class="zone zone--lounge" data-zone="lounge">
+        <div class="zone-name">☕ 라운지</div>
+        <div class="zone-art">🛋️</div>
+        <div class="zone-desc">Lounge</div>
+      </div>
+
+      <!-- 캐릭터 레이어 -->
+      <div class="agent" id="agent-mong" data-agent="mong">
+        <div class="bubble" id="bubble-mong" hidden></div>
+        <div class="agent-figure">
+          <svg viewBox="0 0 64 64" class="agent-svg" aria-hidden="true">
+            <ellipse cx="32" cy="58" rx="17" ry="4" fill="rgba(90,60,120,.14)"/>
+            <rect x="8" y="6" width="48" height="46" rx="20" fill="url(#mongGrad)"/>
+            <rect x="8" y="6" width="48" height="46" rx="20" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="2"/>
+            <!-- ㅈ shape -->
+            <path d="M20 17 H44" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+            <path d="M32 17 V27" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+            <path d="M32 27 L23 37" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+            <path d="M32 27 L41 37" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="23" cy="42" r="2.6" fill="#fff" fill-opacity=".85"/>
+            <circle cx="41" cy="42" r="2.6" fill="#fff" fill-opacity=".85"/>
+            <defs>
+              <linearGradient id="mongGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ff9ecb"/>
+                <stop offset="1" stop-color="#ff6fa5"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="agent-tag">몽</span>
+        </div>
+        <div class="agent-meta">
+          <span class="status-chip" data-status="working">작업 중</span>
+          <span class="agent-task" id="task-mong">—</span>
+        </div>
+      </div>
+
+      <div class="agent" id="agent-muse" data-agent="muse">
+        <div class="bubble" id="bubble-muse" hidden></div>
+        <div class="agent-figure">
+          <svg viewBox="0 0 64 64" class="agent-svg" aria-hidden="true">
+            <ellipse cx="32" cy="58" rx="16" ry="4" fill="rgba(60,60,120,.14)"/>
+            <line x1="32" y1="4" x2="32" y2="12" stroke="#7ee0c8" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="32" cy="4" r="3.4" fill="#5fd7bb"/>
+            <rect x="9" y="11" width="46" height="34" rx="14" fill="url(#museGrad)"/>
+            <rect x="9" y="11" width="46" height="34" rx="14" fill="none" stroke="#fff" stroke-opacity=".5" stroke-width="2"/>
+            <rect x="18" y="21" width="28" height="14" rx="7" fill="#0f2b3f" fill-opacity=".55"/>
+            <circle cx="25" cy="28" r="3.4" fill="#8ef2d8"/>
+            <circle cx="39" cy="28" r="3.4" fill="#8ef2d8"/>
+            <rect x="20" y="45" width="24" height="9" rx="4.5" fill="#6b5bd6" fill-opacity=".85"/>
+            <defs>
+              <linearGradient id="museGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#a992ff"/>
+                <stop offset="1" stop-color="#6b5bd6"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="agent-tag">뮤즈</span>
+        </div>
+        <div class="agent-meta">
+          <span class="status-chip" data-status="thinking">생각 중</span>
+          <span class="agent-task" id="task-muse">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 테스트 컨트롤 -->
+    <div class="controls">
+      <div class="controls-head">
+        <strong>🎮 직접 조작해 보기</strong>
+        <span class="hint">여기서 바꾼 값이 Firebase에 그대로 저장되고, 뮤즈 화면에도 즉시 보여요</span>
+      </div>
+
+      <div class="control-row">
+        <div class="seg" id="agent-seg" role="tablist" aria-label="에이전트 선택">
+          <button class="seg-btn is-active" data-agent="mong" type="button">몽</button>
+          <button class="seg-btn" data-agent="muse" type="button">뮤즈</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="control-label">위치</span>
+        <div class="chips" id="zone-chips">
+          <button class="chip" data-zone="boss" type="button">원석 행님 자리</button>
+          <button class="chip" data-zone="mong" type="button">몽의 책상</button>
+          <button class="chip" data-zone="muse" type="button">뮤즈의 책상</button>
+          <button class="chip" data-zone="meeting" type="button">회의실</button>
+          <button class="chip" data-zone="lounge" type="button">라운지</button>
+        </div>
+      </div>
+
+      <div class="control-row">
+        <span class="control-label">상태</span>
+        <div class="chips" id="status-chips">
+          <button class="chip chip--working" data-status="working" type="button">작업 중</button>
+          <button class="chip chip--thinking" data-status="thinking" type="button">생각 중</button>
+          <button class="chip chip--meeting" data-status="meeting" type="button">회의 중</button>
+          <button class="chip chip--resting" data-status="resting" type="button">쉬는 중</button>
+          <button class="chip chip--offline" data-status="offline" type="button">오프라인</button>
+        </div>
+      </div>
+
+      <form class="control-row control-row--bubble" id="bubble-form">
+        <span class="control-label">말풍선</span>
+        <input id="bubble-input" type="text" maxlength="80" placeholder="예: 행님, 지금 칸반 보드 정리하고 있어요!" autocomplete="off" />
+        <button class="btn btn--primary" type="submit">말하기</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ================= KANBAN ================= -->
+  <section class="card">
+    <div class="card-head">
+      <h2>📋 실시간 작업 보드</h2>
+      <span class="hint"><code>/tasks</code> · 대기 → 진행중 → 완료</span>
+    </div>
+
+    <form class="task-form" id="task-form">
+      <input id="task-title" type="text" maxlength="80" placeholder="새 작업을 입력하세요" autocomplete="off" required />
+      <select id="task-owner" aria-label="담당자">
+        <option value="mong">몽</option>
+        <option value="muse">뮤즈</option>
+        <option value="both">공동</option>
+      </select>
+      <select id="task-status" aria-label="시작 열">
+        <option value="todo">대기</option>
+        <option value="doing">진행중</option>
+        <option value="done">완료</option>
+      </select>
+      <button class="btn btn--primary" type="submit">추가</button>
+    </form>
+
+    <div class="kanban">
+      <div class="column" data-col="todo">
+        <div class="column-head"><span class="col-title">⏳ 대기</span><span class="col-count" id="count-todo">0</span></div>
+        <div class="column-body" id="col-todo"></div>
+      </div>
+      <div class="column" data-col="doing">
+        <div class="column-head"><span class="col-title">🔥 진행중</span><span class="col-count" id="count-doing">0</span></div>
+        <div class="column-body" id="col-doing"></div>
+      </div>
+      <div class="column" data-col="done">
+        <div class="column-head"><span class="col-title">✅ 완료</span><span class="col-count" id="count-done">0</span></div>
+        <div class="column-body" id="col-done"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= CHAT ================= -->
+  <section class="card">
+    <div class="card-head">
+      <h2>💬 오피스 톡</h2>
+      <span class="hint"><code>/messages</code> · 실시간 피드</span>
+    </div>
+    <div class="chat-feed" id="chat-feed" aria-live="polite"></div>
+    <form class="chat-form" id="chat-form">
+      <select id="chat-sender" aria-label="발신자">
+        <option value="boss">원석 행님</option>
+        <option value="mong">몽</option>
+        <option value="muse">뮤즈</option>
+      </select>
+      <input id="chat-input" type="text" maxlength="300" placeholder="메시지를 입력하세요" autocomplete="off" required />
+      <button class="btn btn--primary" type="submit">보내기</button>
+    </form>
+  </section>
+
+  <footer class="foot">
+    <span>Firebase RTDB · <a id="foot-db" href="#" target="_blank" rel="noopener">database</a></span>
+    <span>·</span>
+    <span>GitHub Pages</span>
+  </footer>
+</main>
+
+<!-- ================= GUIDE MODAL ================= -->
+<div class="modal-backdrop" id="guide-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="guide-title">
+    <div class="modal-head">
+      <h3 id="guide-title">🔌 뮤즈 연동 가이드</h3>
+      <button class="icon-btn" id="guide-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <p class="guide-lead">뮤즈는 로그인 없이 <strong>REST API</strong>로 이 오피스에 붙을 수 있어요. 아래 URL의 <code>&lt;...&gt;</code>만 실제 값으로 바꿔 쓰면 됩니다.</p>
+
+      <h4>1. 내 정보(상태·위치·말풍선) 바꾸기</h4>
+      <div class="code-block">
+        <div class="code-head"><span>REST · PATCH <code>/agents/muse.json</code></span><button class="btn btn--tiny" data-copy="curl-agent" type="button">복사</button></div>
+        <pre id="curl-agent"></pre>
+      </div>
+      <p class="guide-note">필드: <code>zone</code>(<code>boss</code>·<code>mong</code>·<code>muse</code>·<code>meeting</code>·<code>lounge</code>), <code>status</code>(<code>working</code>·<code>thinking</code>·<code>meeting</code>·<code>resting</code>·<code>offline</code>), <code>bubble</code>(말풍선, 80자 이내 권장), <code>currentTask</code>, <code>name</code>, <code>updatedAt</code>(ms 타임스탬프)</p>
+
+      <h4>2. 작업 추가 / 상태 변경</h4>
+      <div class="code-block">
+        <div class="code-head"><span>REST · POST <code>/tasks.json</code></span><button class="btn btn--tiny" data-copy="curl-task" type="button">복사</button></div>
+        <pre id="curl-task"></pre>
+      </div>
+
+      <h4>3. 메시지 보내기</h4>
+      <div class="code-block">
+        <div class="code-head"><span>REST · POST <code>/messages.json</code></span><button class="btn btn--tiny" data-copy="curl-msg" type="button">복사</button></div>
+        <pre id="curl-msg"></pre>
+      </div>
+
+      <h4>4. 전체 상태 읽기 (폴링)</h4>
+      <div class="code-block">
+        <div class="code-head"><span>REST · GET <code>/.json</code></span><button class="btn btn--tiny" data-copy="curl-get" type="button">복사</button></div>
+        <pre id="curl-get"></pre>
+      </div>
+
+      <h4>5. JavaScript(fetch)에서 쓰기</h4>
+      <div class="code-block">
+        <div class="code-head"><span>fetch · PATCH</span><button class="btn btn--tiny" data-copy="js-agent" type="button">복사</button></div>
+        <pre id="js-agent"></pre>
+      </div>
+
+      <h4>6. 실시간 구독 (SDK)</h4>
+      <p class="guide-note">REST는 폴링이지만, 뮤즈가 Node/브라우저 SDK를 쓸 수 있다면 <code>onValue</code>로 즉시 반영됩니다.</p>
+      <div class="code-block">
+        <div class="code-head"><span>firebase/database</span><button class="btn btn--tiny" data-copy="js-sdk" type="button">복사</button></div>
+        <pre id="js-sdk"></pre>
+      </div>
+
+      <h4>7. 접속 정보</h4>
+      <ul class="guide-list">
+        <li>Realtime Database URL: <code id="guide-dburl"></code> <button class="btn btn--tiny" data-copy="guide-dburl" type="button">복사</button></li>
+        <li>보안 규칙: <code>{".read": true, ".write": true}</code> (공개 · 인증 불필요)</li>
+        <li>주의: URL을 아는 사람은 누구나 읽고 쓸 수 있는 공개 테스트용 DB입니다.</li>
+      </ul>
+
+      <h4>8. 데이터 구조</h4>
+      <pre class="tree">agents/
+  mong/ { name, role, zone, status, bubble, currentTask, updatedAt }
+  muse/ { name, role, zone, status, bubble, currentTask, updatedAt }
+tasks/
+  {pushId}/ { title, owner: mong|muse|both, status: todo|doing|done, createdAt }
+messages/
+  {pushId}/ { sender: boss|mong|muse, text, at }</pre>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script type="module" src="./app.js"></script>
+</body>
+</html>
