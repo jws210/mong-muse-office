@@ -100,6 +100,11 @@ class Rtdb:
         except urllib.error.URLError as e:
             raise SystemExit(f"⚠️ RTDB 연결 실패: {e.reason}")
 
+    def note(self, text: str) -> None:
+        """쓰기 결과 알림 — dry-run 에서는 실제로 쓰지 않았으므로 성공 문구를 내지 않는다."""
+        if not self.dry_run:
+            print(text)
+
     def get(self, path=""):
         return self._call("GET", path)
 
@@ -153,7 +158,7 @@ def cmd_agent(args, db: Rtdb) -> None:
         payload["currentTask"] = args.task
 
     db.patch(f"agents/{args.id}", payload)
-    print(f"✅ agents/{args.id} ← {json.dumps(payload, ensure_ascii=False)}")
+    db.note(f"✅ agents/{args.id} ← {json.dumps(payload, ensure_ascii=False)}")
 
 
 def _create_task(db: Rtdb, title: str, owner: str, status: str, **extra) -> dict:
@@ -177,7 +182,7 @@ def cmd_task(args, db: Rtdb) -> None:
     if args.status not in STATUSES:
         raise SystemExit(f"status는 {sorted(STATUSES)} 중 하나여야 합니다.")
     payload = _create_task(db, args.title, args.owner, args.status)
-    print(f"✅ tasks ← {json.dumps(payload, ensure_ascii=False)}")
+    db.note(f"✅ tasks ← {json.dumps(payload, ensure_ascii=False)}")
 
 
 def cmd_move(args, db: Rtdb) -> None:
@@ -195,7 +200,7 @@ def cmd_move(args, db: Rtdb) -> None:
         payload["doneAt"] = now_ms()
         payload["doneBy"] = args.owner or "mong"
     db.patch(f"tasks/{args.id}", payload)
-    print(f"✅ tasks/{args.id} ← {json.dumps(payload, ensure_ascii=False)}")
+    db.note(f"✅ tasks/{args.id} ← {json.dumps(payload, ensure_ascii=False)}")
 
 
 def cmd_handoff(args, db: Rtdb) -> None:
@@ -208,7 +213,7 @@ def cmd_handoff(args, db: Rtdb) -> None:
         "updatedAt": now_ms(),
     }
     db.patch(f"tasks/{args.id}", payload)
-    print(f"✅ tasks/{args.id} ← {json.dumps(payload, ensure_ascii=False)}")
+    db.note(f"✅ tasks/{args.id} ← {json.dumps(payload, ensure_ascii=False)}")
 
 
 def cmd_message(args, db: Rtdb) -> None:
@@ -217,21 +222,21 @@ def cmd_message(args, db: Rtdb) -> None:
     guard(args.text)
     payload = {"sender": args.sender, "text": args.text, "at": now_ms()}
     db.post("messages", payload)
-    print(f"✅ messages ← {json.dumps(payload, ensure_ascii=False)}")
+    db.note(f"✅ messages ← {json.dumps(payload, ensure_ascii=False)}")
 
 
 def cmd_board_dday(args, db: Rtdb) -> None:
     guard(args.label)
     item = {"label": args.label, "date": args.date, "icon": args.icon or ""}
     db.post("board/ddays", item)
-    print(f"✅ board/ddays ← {json.dumps(item, ensure_ascii=False)}")
+    db.note(f"✅ board/ddays ← {json.dumps(item, ensure_ascii=False)}")
 
 
 def cmd_board_notice(args, db: Rtdb) -> None:
     guard(args.text)
     item = {"text": args.text, "date": args.date, "time": args.time or ""}
     db.post("board/notices", item)
-    print(f"✅ board/notices ← {json.dumps(item, ensure_ascii=False)}")
+    db.note(f"✅ board/notices ← {json.dumps(item, ensure_ascii=False)}")
 
 
 WMO = {
@@ -280,7 +285,7 @@ def cmd_weather(args, db: Rtdb) -> None:
         "updatedAt": now_ms(),
     }
     db.patch("board", {"weather": payload})
-    print(f"✅ board/weather ← {json.dumps(payload, ensure_ascii=False)}")
+    db.note(f"✅ board/weather ← {json.dumps(payload, ensure_ascii=False)}")
 
 
 def cmd_status(args, db: Rtdb) -> None:
