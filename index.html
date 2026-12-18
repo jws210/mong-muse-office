@@ -8,10 +8,44 @@
 <meta name="apple-mobile-web-app-title" content="몽&뮤즈 오피스" />
 <title>몽 &amp; 뮤즈 실시간 오피스</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏢</text></svg>" />
-<link rel="stylesheet" href="./styles.css?v=20261216f" />
+<link rel="stylesheet" href="./styles.css?v=20261218a" />
 </head>
-<body>
+<body data-theme="day" class="is-locked">
 
+<!-- ================= PIN LOCK ================= -->
+<div class="lock" id="lock">
+  <div class="lock-inner">
+    <div class="lock-brand">
+      <span class="lock-mark">🏢</span>
+      <h1>몽 &amp; 뮤즈 오피스</h1>
+      <p>출입 PIN 4자리를 입력하세요</p>
+    </div>
+    <div class="lock-pin" id="lock-pin">
+      <span class="pin-dot" data-i="0"></span>
+      <span class="pin-dot" data-i="1"></span>
+      <span class="pin-dot" data-i="2"></span>
+      <span class="pin-dot" data-i="3"></span>
+    </div>
+    <p class="lock-msg" id="lock-msg">기본 PIN은 0210 입니다 · 설정에서 바꿀 수 있어요</p>
+    <div class="keypad" id="keypad">
+      <button type="button" data-key="1">1</button>
+      <button type="button" data-key="2">2</button>
+      <button type="button" data-key="3">3</button>
+      <button type="button" data-key="4">4</button>
+      <button type="button" data-key="5">5</button>
+      <button type="button" data-key="6">6</button>
+      <button type="button" data-key="7">7</button>
+      <button type="button" data-key="8">8</button>
+      <button type="button" data-key="9">9</button>
+      <button type="button" data-key="clear" class="key--util">전체삭제</button>
+      <button type="button" data-key="0">0</button>
+      <button type="button" data-key="back" class="key--util">⌫</button>
+    </div>
+    <p class="lock-foot">🔒 잠금은 이 화면에서만 · Firebase DB는 별도 보안 규칙으로 보호합니다</p>
+  </div>
+</div>
+
+<!-- ================= TOP BAR ================= -->
 <header class="topbar">
   <div class="brand">
     <span class="brand-mark">🏢</span>
@@ -24,17 +58,53 @@
     <span id="conn-badge" class="badge badge--wait">
       <span class="dot"></span><span id="conn-text">연결 중…</span>
     </span>
+    <button id="theme-btn" class="btn btn--ghost" type="button" title="낮/노을/밤 조명">🕒 자동</button>
+    <button id="settings-open" class="btn btn--ghost" type="button">⚙️ 설정</button>
     <button id="guide-open" class="btn btn--ghost" type="button">🔌 뮤즈 연동 가이드</button>
   </div>
 </header>
 
 <main class="wrap">
 
+  <!-- ================= WALL BOARD ================= -->
+  <section class="card board-card">
+    <div class="card-head">
+      <h2>🖥️ 벽면 전광판</h2>
+      <span class="hint"><code>/board</code> · 실시간 · 직접 편집 가능</span>
+      <button id="board-edit" class="btn btn--tiny" type="button">✏️ 편집</button>
+    </div>
+
+    <div class="led">
+      <div class="led-clock">
+        <div class="led-time" id="board-time">--:--</div>
+        <div class="led-date" id="board-date">—</div>
+        <div class="led-place" id="board-place">서울</div>
+      </div>
+
+      <div class="led-weather">
+        <div class="led-weather-main">
+          <span class="led-icon" id="bw-icon">☁️</span>
+          <span class="led-temp" id="bw-temp">—</span>
+        </div>
+        <div class="led-weather-sub" id="bw-sub">날씨 불러오는 중…</div>
+      </div>
+
+      <div class="led-ddays" id="board-ddays"></div>
+
+      <div class="led-notices">
+        <div class="led-notice-head">📢 알림</div>
+        <ul id="board-notices"></ul>
+      </div>
+    </div>
+    <div class="led-foot" id="board-attrib"></div>
+  </section>
+
   <!-- ================= 2D OFFICE ================= -->
   <section class="card office-card">
     <div class="card-head">
       <h2>🪑 2D 가상 오피스</h2>
       <span class="hint" id="office-hint">캐릭터는 Firebase <code>/agents</code> 값에 따라 움직여요</span>
+      <span class="light-badge" id="light-badge">☀️ 낮</span>
     </div>
 
     <div class="office" id="office">
@@ -63,6 +133,8 @@
         <div class="zone-art">🛋️</div>
         <div class="zone-desc">Lounge</div>
       </div>
+
+      <div class="sky" aria-hidden="true"><span class="sky-orb" id="sky-orb">☀️</span></div>
 
       <!-- 캐릭터 레이어 -->
       <div class="agent" id="agent-mong" data-agent="mong">
@@ -171,7 +243,15 @@
   <section class="card">
     <div class="card-head">
       <h2>📋 실시간 작업 보드</h2>
-      <span class="hint"><code>/tasks</code> · 대기 → 진행중 → 완료</span>
+      <span class="hint">🤝 뮤즈 조사/초안 → 몽 실행 → 완료 · <code>/tasks</code></span>
+    </div>
+
+    <div class="pipe-legend">
+      <span class="pipe-step is-now">1 조사/초안 <b>뮤즈</b></span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-step">2 실행 <b>몽</b></span>
+      <span class="pipe-arrow">→</span>
+      <span class="pipe-step">3 완료</span>
     </div>
 
     <form class="task-form" id="task-form">
@@ -182,8 +262,8 @@
         <option value="both">공동</option>
       </select>
       <select id="task-status" aria-label="시작 열">
-        <option value="todo">대기</option>
-        <option value="doing">진행중</option>
+        <option value="todo">대기 (조사/초안)</option>
+        <option value="doing">진행중 (실행)</option>
         <option value="done">완료</option>
       </select>
       <button class="btn btn--primary" type="submit">추가</button>
@@ -191,11 +271,11 @@
 
     <div class="kanban">
       <div class="column" data-col="todo">
-        <div class="column-head"><span class="col-title">⏳ 대기</span><span class="col-count" id="count-todo">0</span></div>
+        <div class="column-head"><span class="col-title">⏳ 대기 · 조사/초안</span><span class="col-count" id="count-todo">0</span></div>
         <div class="column-body" id="col-todo"></div>
       </div>
       <div class="column" data-col="doing">
-        <div class="column-head"><span class="col-title">🔥 진행중</span><span class="col-count" id="count-doing">0</span></div>
+        <div class="column-head"><span class="col-title">🔥 진행중 · 실행</span><span class="col-count" id="count-doing">0</span></div>
         <div class="column-body" id="col-doing"></div>
       </div>
       <div class="column" data-col="done">
@@ -247,11 +327,13 @@
       </div>
       <p class="guide-note">필드: <code>zone</code>(<code>boss</code>·<code>mong</code>·<code>muse</code>·<code>meeting</code>·<code>lounge</code>), <code>status</code>(<code>working</code>·<code>thinking</code>·<code>meeting</code>·<code>resting</code>·<code>offline</code>), <code>bubble</code>(말풍선, 80자 이내 권장), <code>currentTask</code>, <code>name</code>, <code>updatedAt</code>(ms 타임스탬프)</p>
 
-      <h4>2. 작업 추가 / 상태 변경</h4>
+      <h4>2. 작업 추가 / 파이프라인 넘기기</h4>
       <div class="code-block">
         <div class="code-head"><span>REST · POST <code>/tasks.json</code></span><button class="btn btn--tiny" data-copy="curl-task" type="button">복사</button></div>
         <pre id="curl-task"></pre>
       </div>
+      <p class="guide-note">역할 흐름은 <code>status</code> 하나로 표현합니다: <code>todo</code>=조사/초안(뮤즈) → <code>doing</code>=실행(몽) → <code>done</code>=완료.
+        넘길 때 <code>{"status":"doing","owner":"mong","handoffFrom":"muse","handoffTo":"mong","handoffAt":...}</code>를 PATCH 하면 카드에 넘김 이력이 남고, <code>status: "done"</code>으로 바뀌면 화면에서 축하 연출이 떠요.</p>
 
       <h4>3. 메시지 보내기</h4>
       <div class="code-block">
@@ -259,46 +341,134 @@
         <pre id="curl-msg"></pre>
       </div>
 
-      <h4>4. 전체 상태 읽기 (폴링)</h4>
+      <h4>4. 벽면 전광판(/board) 쓰기</h4>
+      <div class="code-block">
+        <div class="code-head"><span>REST · PATCH <code>/board.json</code></span><button class="btn btn--tiny" data-copy="curl-board" type="button">복사</button></div>
+        <pre id="curl-board"></pre>
+      </div>
+      <p class="guide-note">구조: <code>weather {place, icon, temp, high, low, condition, source, updatedAt}</code>,
+        <code>ddays {pushId: {label, date:"YYYY-MM-DD", icon}}</code>, <code>notices {pushId: {text, date, time}}</code>.
+        D-Day는 날짜만 넣으면 화면이 D-1·D-DAY를 자동 계산합니다.</p>
+
+      <h4>5. 전체 상태 읽기 (폴링)</h4>
       <div class="code-block">
         <div class="code-head"><span>REST · GET <code>/.json</code></span><button class="btn btn--tiny" data-copy="curl-get" type="button">복사</button></div>
         <pre id="curl-get"></pre>
       </div>
 
-      <h4>5. JavaScript(fetch)에서 쓰기</h4>
+      <h4>6. JavaScript(fetch)에서 쓰기</h4>
       <div class="code-block">
         <div class="code-head"><span>fetch · PATCH</span><button class="btn btn--tiny" data-copy="js-agent" type="button">복사</button></div>
         <pre id="js-agent"></pre>
       </div>
 
-      <h4>6. 실시간 구독 (SDK)</h4>
+      <h4>7. 실시간 구독 (SDK)</h4>
       <p class="guide-note">REST는 폴링이지만, 뮤즈가 Node/브라우저 SDK를 쓸 수 있다면 <code>onValue</code>로 즉시 반영됩니다.</p>
       <div class="code-block">
         <div class="code-head"><span>firebase/database</span><button class="btn btn--tiny" data-copy="js-sdk" type="button">복사</button></div>
         <pre id="js-sdk"></pre>
       </div>
 
-      <h4>7. 접속 정보</h4>
+      <h4>8. 접속 정보</h4>
       <ul class="guide-list">
         <li>Realtime Database URL: <code id="guide-dburl"></code> <button class="btn btn--tiny" data-copy="guide-dburl" type="button">복사</button></li>
         <li>보안 규칙: <code>{".read": true, ".write": true}</code> (공개 · 인증 불필요)</li>
-        <li>주의: URL을 아는 사람은 누구나 읽고 쓸 수 있는 공개 테스트용 DB입니다.</li>
+        <li>화면 PIN 잠금은 <b>화면 가리기용</b>입니다. DB 규칙을 좁히지 않으면 URL을 아는 사람은 PIN과 무관하게 읽고 쓸 수 있어요.</li>
       </ul>
 
-      <h4>8. 데이터 구조</h4>
+      <h4>9. 데이터 구조</h4>
       <pre class="tree">agents/
   mong/ { name, role, zone, status, bubble, currentTask, updatedAt }
   muse/ { name, role, zone, status, bubble, currentTask, updatedAt }
 tasks/
-  {pushId}/ { title, owner: mong|muse|both, status: todo|doing|done, createdAt }
+  {pushId}/ { title, owner: mong|muse|both, status: todo|doing|done,
+              createdAt, handoffFrom?, handoffTo?, handoffAt?, doneAt? }
 messages/
-  {pushId}/ { sender: boss|mong|muse, text, at }</pre>
+  {pushId}/ { sender: boss|mong|muse, text, at }
+board/
+  weather/ { place, icon, temp, high, low, condition, source, updatedAt }
+  ddays/   { pushId: { label, date, icon } }
+  notices/ { pushId: { text, date, time } }</pre>
     </div>
   </div>
 </div>
 
+<!-- ================= SETTINGS MODAL ================= -->
+<div class="modal-backdrop" id="settings-modal" hidden>
+  <div class="modal modal--sm" role="dialog" aria-modal="true" aria-labelledby="settings-title">
+    <div class="modal-head">
+      <h3 id="settings-title">⚙️ 설정</h3>
+      <button class="icon-btn" id="settings-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <h4>🕒 오피스 조명</h4>
+      <p class="guide-note">한국 시간 기준으로 자동 전환됩니다 (낮 06~17시 · 노을 17~20시 · 밤 20~06시).</p>
+      <div class="seg seg--wrap" id="theme-seg">
+        <button class="seg-btn" data-theme-mode="auto" type="button">자동</button>
+        <button class="seg-btn" data-theme-mode="day" type="button">☀️ 낮</button>
+        <button class="seg-btn" data-theme-mode="sunset" type="button">🌇 노을</button>
+        <button class="seg-btn" data-theme-mode="night" type="button">🌙 밤</button>
+      </div>
+
+      <h4>🔒 출입 PIN 변경</h4>
+      <form id="pin-form" class="pin-form">
+        <label>현재 PIN <input id="pin-cur" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required /></label>
+        <label>새 PIN (숫자 4자리) <input id="pin-new" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required /></label>
+        <label>새 PIN 확인 <input id="pin-new2" type="password" inputmode="numeric" maxlength="4" autocomplete="off" required /></label>
+        <p class="pin-msg" id="pin-msg"></p>
+        <button class="btn btn--primary" type="submit">PIN 저장</button>
+      </form>
+
+      <h4>🚪 잠금</h4>
+      <p class="guide-note">지금 바로 잠그고 PIN 화면으로 돌아갑니다.</p>
+      <button class="btn btn--ghost" id="lock-now" type="button">🔒 지금 잠그기</button>
+
+      <h4>🗄️ 데이터</h4>
+      <ul class="guide-list">
+        <li>RTDB: <code id="settings-dburl"></code></li>
+        <li>PIN은 이 브라우저에만 저장됩니다(localStorage). 공개 DB 자체를 막지는 못하므로, 실제 보호는 Firebase 규칙으로 해야 합니다 — README 「보안 잠금」 참고.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ================= BOARD EDIT MODAL ================= -->
+<div class="modal-backdrop" id="board-modal" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="board-title">
+    <div class="modal-head">
+      <h3 id="board-title">🖥️ 전광판 편집</h3>
+      <button class="icon-btn" id="board-close" type="button" aria-label="닫기">✕</button>
+    </div>
+    <div class="modal-body">
+      <h4>🌤️ 오늘 날씨</h4>
+      <div class="form-grid">
+        <label>지역 <input id="be-place" type="text" maxlength="20" placeholder="서울" /></label>
+        <label>아이콘 <input id="be-icon" type="text" maxlength="4" placeholder="☁️" /></label>
+        <label>현재 기온 <input id="be-temp" type="text" inputmode="numeric" placeholder="-1" /></label>
+        <label>최고 / 최저 <input id="be-range" type="text" placeholder="4 / -3" /></label>
+        <label>날씨 상태 <input id="be-cond" type="text" maxlength="30" placeholder="대체로 흐림" /></label>
+        <label>출처 <input id="be-source" type="text" maxlength="30" placeholder="Apple Weather" /></label>
+      </div>
+
+      <h4>📅 D-Day</h4>
+      <div class="rows" id="dday-rows"></div>
+      <button class="btn btn--tiny" id="dday-add" type="button">+ D-Day 추가</button>
+
+      <h4>📢 알림</h4>
+      <div class="rows" id="notice-rows"></div>
+      <button class="btn btn--tiny" id="notice-add" type="button">+ 알림 추가</button>
+
+      <div class="modal-actions">
+        <button class="btn btn--primary" id="board-save" type="button">저장</button>
+      </div>
+      <p class="guide-note">저장하면 Firebase <code>/board</code>에 반영되고, 뮤즈 쪽 화면도 즉시 갱신됩니다.</p>
+    </div>
+  </div>
+</div>
+
+<canvas id="confetti" class="confetti" aria-hidden="true"></canvas>
 <div class="toast" id="toast" hidden></div>
 
-<script type="module" src="./app.js?v=20261216f"></script>
+<script type="module" src="./app.js?v=20261218a"></script>
 </body>
 </html>
